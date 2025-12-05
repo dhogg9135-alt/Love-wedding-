@@ -1,0 +1,173 @@
+
+<script
+  async="async"
+  data-cfasync="false"
+  src="//pl28180421.effectivegatecpm.com/127f6a74455c8e74b6edd84d1f07ea03/invoke.js"
+></script>
+<div id="container-127f6a74455c8e74b6edd84d1f07ea03"></div>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Anniversary Video Maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#000;
+  font-family: sans-serif;
+  color:#fff;
+  text-align:center;
+}
+
+#ui{
+  position:fixed;top:10px;left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,0.5);
+  padding:10px 15px;border-radius:12px;
+  z-index:9999;
+}
+
+input{padding:6px 8px;border-radius:6px;border:none;margin:4px;}
+button{
+  padding:8px 14px;border:none;
+  background:#ff0080;color:white;
+  border-radius:8px;margin:5px;font-weight:bold;
+}
+video{max-width:250px;margin-top:10px;}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+  <input id="name1" placeholder="Person 1" />
+  <input id="name2" placeholder="Person 2" />
+  <input id="img" type="file" accept="image/*" />
+  <button onclick="startVideo()">🎥 Start 10s Recording</button>
+  <button onclick="downloadVideo()">⬇ Download</button>
+  <br>
+  <video id="preview" controls></video>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<audio id="music" src="https://cdn.pixabay.com/download/audio/2021/10/18/audio_235b5b60ed.mp3?filename=wedding-day-11376.mp3" loop></audio>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let img=null;
+document.getElementById("img").onchange=e=>{
+  let r=new FileReader();
+  r.onload=y=>{ img=new Image(); img.src=y.target.result; };
+  r.readAsDataURL(e.target.files[0]);
+};
+
+let t=0;
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  t+=0.01;
+
+  // bg glow
+  let g=ctx.createRadialGradient(
+    canvas.width/2,canvas.height/2,100,
+    canvas.width/2,canvas.height/2,400
+  );
+  g.addColorStop(0,"rgba(255,0,120,0.8)");
+  g.addColorStop(1,"black");
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // rotating square (3D illusion)
+  let w=300+Math.sin(t)*50;
+  ctx.save();
+  ctx.translate(canvas.width/2,canvas.height/2);
+  ctx.rotate(t);
+  ctx.fillStyle="rgba(255,255,255,0.1)";
+  ctx.fillRect(-w/2,-w/2,w,w);
+  ctx.restore();
+
+  // couple image
+  if(img){
+    ctx.save();
+    ctx.globalAlpha=0.9;
+    ctx.drawImage(img,canvas.width/2-150,canvas.height/2-150,300,300);
+    ctx.restore();
+  }
+
+  // names text
+  let n1=document.getElementById("name1").value||"You";
+  let n2=document.getElementById("name2").value||"Love";
+
+  ctx.fillStyle="#fff";
+  ctx.font="40px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText(n1+" ❤ "+n2, canvas.width/2, canvas.height/2+200);
+
+  // running text
+  ctx.font="26px sans-serif";
+  ctx.fillText("Happy Wedding Anniversary 💖", canvas.width/2, canvas.height-40);
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// Recording setup
+let mediaRecorder;
+let recordedChunks=[];
+
+function startVideo(){
+  recordedChunks=[];
+
+  document.getElementById("music").play();
+
+  let stream=canvas.captureStream(30);
+  mediaRecorder=new MediaRecorder(stream,{mimeType:"video/webm"});
+
+  mediaRecorder.ondataavailable=e=>{
+    if(e.data.size>0) recordedChunks.push(e.data);
+  };
+
+  mediaRecorder.onstop=()=>{
+    let blob=new Blob(recordedChunks,{type:"video/webm"});
+    let url=URL.createObjectURL(blob);
+    document.getElementById("preview").src=url;
+    window.savedVideo=blob;
+  };
+
+  mediaRecorder.start();
+  alert("🎥 Recording started for 10 seconds...");
+  setTimeout(()=>{
+    mediaRecorder.stop();
+    alert("✔ Recording finished!");
+  },10000);
+}
+
+function downloadVideo(){
+  if(!window.savedVideo){
+    alert("Record first!");
+    return;
+  }
+  let a=document.createElement("a");
+  a.href=URL.createObjectURL(window.savedVideo);
+  a.download="anniversary-video.webm";
+  a.click();
+}
+</script>
+
+</body>
+</html>
+
+<script
+  async="async"
+  data-cfasync="false"
+  src="//pl28180421.effectivegatecpm.com/127f6a74455c8e74b6edd84d1f07ea03/invoke.js"
+></script>
+<div id="container-127f6a74455c8e74b6edd84d1f07ea03"></div>
